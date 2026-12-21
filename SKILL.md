@@ -154,7 +154,7 @@ workspace; to act in a different one, set `WS` to that workspace's `id` instead.
 
 ## Which channel: direct API or CMO chat?
 
-**Explicit content → direct capabilities.** For a specified product and preset,
+**Explicit content → direct capabilities.** For a specified product and format,
 read `autowhisper_context` (`GET /api/content/context`), then call
 `autowhisper_create_content` (`POST /api/content/tasks`). For changes, read
 `autowhisper_task`, then call `autowhisper_update_task`
@@ -162,8 +162,22 @@ read `autowhisper_context` (`GET /api/content/context`), then call
 `workspace_id`. Discover IDs using status/products first. Preserve the user's
 quantity, format and creative requirements; do not invent scenes or directions.
 When valid workspace/product IDs are already supplied, start with context.
-Omitted template_code uses the native recommended preset, echoed in preparation;
-an explicit template must be supported and cannot be substituted silently.
+Default to custom for new work. Pass the owner's brief in `direction`.
+Only set `template_code` to a preset ID and `template_selected_by_user: true`
+when the owner explicitly wants that exact shortcut unchanged and its camera
+moves, cast, speech and structure all fit. A short drama is a format. For a
+custom story, borrow compatible techniques in direction without binding a preset.
+For viral discovery or a specific remix use the reference flow, outside
+auto_freeform. Preserve verified remix selections and never invent a reference.
+Use `cinematic` with `custom` for generated 3D stories and `animated_explainer`
+for programmatic motion graphics. Put literal shots in `format.story`,
+spoken words in `format.body`, and set `format.narration_mode` to `none`
+for speech-free video. If the format is unclear, send the original brief
+to `autowhisper_cmo` with `request_mode=auto_freeform`.
+When using HTTP directly, send `template_code: "custom"` for custom work
+and the `X-AutoWhisper-Creation-Default: custom` header on creation.
+Check the prepared selection before confirming. Never retry with a suggested
+preset just because the custom plan needs clarification.
 
 **Facts → read API.** Counts, lists, feed, queue, wallet and platforms use the
 existing read endpoints. Find finished content/share pages with
@@ -332,7 +346,7 @@ Plus: add/list/edit products, run the full CMO cycle, toggle daily auto-run.
 For read-only facts, use the fast API above. For a clear operational action
 (feed approval, reschedule, retry, direct field edit), prefer the direct API
 endpoints in `references/api-reference.md`; they are synchronous and avoid an
-LLM turn. Use CMO chat when the work needs judgment or planning; use direct capabilities for explicit preset generation.
+LLM turn. Use CMO chat when the work needs judgment or planning; use direct capabilities for a chosen format or preset.
 
 ## Adding a product (important)
 To add a product, give the CMO a **product URL** — it extracts the product's

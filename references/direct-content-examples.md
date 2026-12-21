@@ -24,14 +24,14 @@ to the detail endpoint. These reads do not generate, publish or charge credits.
 
 ## One UGC, from submission to final video
 
-Read context, select its supported preset, then submit the exact request. The
-sample asks for 15 seconds; if that preset cannot preserve 15 seconds, explain
-requires_planning rather than silently choosing a different length.
+Read context and submit the requested format with the original direction.
+The owner has not selected a preset. Keep the requested 15 seconds and explain
+any planning constraint before proceeding.
 
 ```bash
 curl -fsS "$BASE_URL/api/content/context?workspace_id=12&product_id=34" -H "Authorization: Bearer $TOKEN"
-curl -fsS -X POST "$BASE_URL/api/content/tasks" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"workspace_id":12,"request_id":"example_ugc_001","product_id":34,"brief":{"content_language":"en"},"items":[{"key":"ugc_one","content_type":"ugc","format":{"duration_sec":15}}]}'
+curl -fsS -X POST "$BASE_URL/api/content/tasks" -H "X-AutoWhisper-Creation-Default: custom" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"workspace_id":12,"request_id":"example_ugc_001","product_id":34,"brief":{"content_language":"en"},"items":[{"key":"ugc_one","content_type":"ugc","template_code":"custom","direction":"Introduce the product in one continuous take","format":{"duration_sec":15}}]}'
 curl -fsS "$BASE_URL/api/content/requests/example_ugc_001?workspace_id=12" -H "Authorization: Bearer $TOKEN"
 ```
 

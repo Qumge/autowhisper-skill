@@ -40,7 +40,11 @@ use list/get content. Context does not create a chat, analyze media or spend cre
 Tool: `autowhisper_create_content`.
 Required: workspace_id, request_id, product_id, items.
 Optional brief contains only public requirements. Each item has key, content_type
-and optional template_code, direction, format. Preserve the user's count and shape.
+and optional template_code, template_selected_by_user, direction, format.
+Send `X-AutoWhisper-Creation-Default: custom` on HTTP creation requests.
+Use `template_code: "custom"` and preserve the original direction, count and shape.
+Only send a preset ID with `template_selected_by_user: true` when the owner explicitly wants it unchanged and all shooting requirements fit. Keep adaptations custom. Viral discovery and verified remixes use the reference flow.
+For untyped briefs use `request_mode=auto_freeform` on the CMO message endpoint.
 Returns `202 {"request_state":"accepted","request_id":"example_001","task_id":null,"next_poll_after_ms":3000}`.
 No model routing, preflight download or waiting happens in this HTTP request.
 
@@ -80,7 +84,7 @@ and next_actions. Only current native delivery evidence can count as complete.
 Applied requests, queued jobs, scripts and first frames do not prove delivery.
 Billing separates charged_credits, refunded_credits, net_credits, wallet debits,
 included entitlement and remaining_quote_credits. Quotes are not actual charges.
-prepared echoes the normalized request and selected preset. For partial slides,
+prepared echoes the normalized request and selected creation method. For partial slides,
 artifacts contains current partial cards; next_actions supplies render with exact
 versions. previous_previews contains historical displayed content.
 
