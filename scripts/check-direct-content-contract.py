@@ -44,6 +44,7 @@ def check(root, contract):
     for code in capabilities["error_codes"]:
         assert f"`{code}`" in readable, f"missing readable error recovery for {code}"
 
+    assert "creation_policy" in skill and "creation_policy" in reference, "read live creation policy"
     assert "**Explicit content → direct capabilities.**" in skill, "explicit content must use direct capabilities"
     assert "Everything is done by sending the CMO" not in skill, "legacy all-content CMO routing returned"
     assert '"request_state":"accepted"' in readable, "submission receipt must say accepted"

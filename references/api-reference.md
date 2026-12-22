@@ -41,7 +41,7 @@ Tool: `autowhisper_create_content`.
 Required: workspace_id, request_id, product_id, items.
 Optional brief contains only public requirements. Each item has key, content_type
 and optional template_code, template_selected_by_user, direction, format.
-Send `X-AutoWhisper-Creation-Default: custom` on HTTP creation requests.
+Read `creation_policy` and current capabilities from GET /api/content/context before a new creation. Use the live GET /api/contract for schema changes.
 Use `template_code: "custom"` and preserve the original direction, count and shape.
 Only send a preset ID with `template_selected_by_user: true` when the owner explicitly wants it unchanged and all shooting requirements fit. Keep adaptations custom. Viral discovery and verified remixes use the reference flow.
 For untyped briefs use `request_mode=auto_freeform` on the CMO message endpoint.

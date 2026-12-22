@@ -5,7 +5,7 @@ homepage: https://autowhisper.xyz
 license: MIT
 metadata:
   author: AutoWhisper
-  version: 0.7.3
+  version: 0.7.4
   category: marketing
   clawdbot:
     requires:
@@ -162,20 +162,13 @@ read `autowhisper_context` (`GET /api/content/context`), then call
 `workspace_id`. Discover IDs using status/products first. Preserve the user's
 quantity, format and creative requirements; do not invent scenes or directions.
 When valid workspace/product IDs are already supplied, start with context.
-Default to custom for new work. Pass the owner's brief in `direction`.
-Only set `template_code` to a preset ID and `template_selected_by_user: true`
-when the owner explicitly wants that exact shortcut unchanged and its camera
-moves, cast, speech and structure all fit. A short drama is a format. For a
-custom story, borrow compatible techniques in direction without binding a preset.
-For viral discovery or a specific remix use the reference flow, outside
-auto_freeform. Preserve verified remix selections and never invent a reference.
-Use `cinematic` with `custom` for generated 3D stories and `animated_explainer`
-for programmatic motion graphics. Put literal shots in `format.story`,
-spoken words in `format.body`, and set `format.narration_mode` to `none`
-for speech-free video. If the format is unclear, send the original brief
+For each new brief, follow the current context's `creation_policy` and
+`capabilities.content_types` for routing, available presets and format fields.
+Use the live tool schema or GET /api/contract if the local reference is older.
+Default to custom and preserve the owner's direction. Only bind an explicitly
+chosen, compatible preset with `template_selected_by_user: true`. Copy verified
+remix selections unchanged. If the format is unclear, pass the original brief
 to `autowhisper_cmo` with `request_mode=auto_freeform`.
-When using HTTP directly, send `template_code: "custom"` for custom work
-and the `X-AutoWhisper-Creation-Default: custom` header on creation.
 Check the prepared selection before confirming. Never retry with a suggested
 preset just because the custom plan needs clarification.
 
