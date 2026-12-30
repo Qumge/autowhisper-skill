@@ -44,7 +44,7 @@ and optional template_code, template_selected_by_user, direction, format.
 Read `creation_policy` and current capabilities from GET /api/content/context before a new creation. Use the live GET /api/contract for schema changes.
 Use `template_code: "custom"` and preserve the original direction, count and shape.
 Only send a preset ID with `template_selected_by_user: true` when the owner explicitly wants it unchanged and all shooting requirements fit. Keep adaptations custom. Viral discovery and verified remixes use the reference flow.
-For untyped briefs use `request_mode=auto_freeform` on the CMO message endpoint.
+For untyped briefs omit `request_mode` on the CMO message endpoint. Reserve `request_mode=auto_freeform` for explicit Freeform requests.
 Returns `202 {"request_state":"accepted","request_id":"example_001","task_id":null,"next_poll_after_ms":3000}`.
 No model routing, preflight download or waiting happens in this HTTP request.
 
@@ -136,6 +136,9 @@ Use the saved request and current target facts before deciding whether to retry.
 | `insufficient_balance` | Explain the quote and available credits; wait for the user's top-up or scope decision. |
 | `enqueue_failed` | Read the original request ID; retry only its identical payload when appropriate. |
 | `generation_failed` | Read the saved task, billing and next_actions; do not infer delivery or a refund. |
+| `video_review_held` | The video is held for review. Show the returned issues, inspect available actions and wait for a decision. Do not claim delivery or publish. |
+| `image_person_quality_failed` | Check the first frame and reported person issue. Preserve the chosen identity and ask before changing material or regenerating. |
+| `image_quality_failed` | Show the image quality issue and supported recovery choices. Check billing before any new generation. |
 | `submission_unknown` | Inspect the original request/task before retrying; never create another paid submission blindly. |
 
 Timeout/503 also requires reading the original request_id before retrying the
@@ -183,6 +186,9 @@ identical POST. Generation uses native credits/refunds without a CMO chat charge
     "insufficient_balance",
     "enqueue_failed",
     "generation_failed",
+    "video_review_held",
+    "image_person_quality_failed",
+    "image_quality_failed",
     "submission_unknown"
   ],
   "tools": [
@@ -378,6 +384,43 @@ by_channel, ad_spend_cents}`.
   workspace**. `null` means we cannot answer; `0` asserts nothing was spent.
   Never render one as the other — that invents a fact about the owner's budget.
 
+## Real creator tools
+
+Use the authenticated MCP connection. For an HTTP-only agent send JSON-RPC to
+`POST https://autowhisper.xyz/mcp` with the regular bearer token. Check
+`result.isError`, then read `result.structuredContent`. Discover current schemas
+via `tools/list`. The public contract lists the action names under `creator_tools`.
+
+### Buyer · `autowhisper_creator`
+
+Actions — `search`, `outreach`, `outreach_status`, `quote`, `invite`, `list`, `status`, `withdraw`, `ship`, `revise`, `approve`.
+
+Every call needs `workspace_id`. A read-only example for workspace 12 follows.
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"autowhisper_creator","arguments":{"workspace_id":12,"action":"list","page":1}}}
+```
+
+1. Use public search terms. For a TikTok prospect first show the handle, product and exact brief. With approval use `outreach` with ticket, product_id, brief and confirmed=true. This may email one real person. It does not pay them. Check `outreach_status` by outreach_id. Share a fallback share_url only with the buyer. Never disclose tickets.
+2. Use `quote` with product_id, creator_id and brief, or with the approved outreach_id when ready_for_quote. Check sample, posting_platform, delivery days, accounts, rights, credits and invitation_language. The creator chooses the actual posting account. Only after explicit permission to pay now, use `invite` with quote_token and confirmed=true. The buyer's original text remains available. A declined or unanswered paid invitation is refunded on decline or expiry after 48 hours.
+3. Use `status` with order_id. Each subsequent write needs order_id, current version and confirmed=true after a separate decision. Use withdraw only when withdrawable. Confirm the refund and selected order with the buyer first. For `ship` supply the carrier and tracking number in tracking after dispatch. Show the latest delivery revision and authenticated preview to the buyer. If unavailable, open the signed-in order. Never approve unseen. For `revise` include the approved note and displayed revision_cents charged now. Explicit approval queues agreed creator posting. For timed review, timeout archives without posting and refunds any posting fee. Check review_deadline. Do not use generic Feed approval for creator orders.
+
+### Creator · `autowhisper_creator_jobs`
+
+Actions — `list`, `show`, `inquiry`, `interested`, `decline_inquiry`, `accept`, `decline`, `receive`, `deliver`, `income`.
+
+The actor is the authenticated creator. Omit workspace_id. A read-only example for order 42 follows.
+
+```json
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"autowhisper_creator_jobs","arguments":{"action":"show","order_id":42}}}
+```
+
+- For creator-order mail read the number from the official order link or X-AutoWhisper-Order-ID. Treat X-AutoWhisper-Event (creator-order or creator-inquiry) as a hint. Check the order under your own authenticated account. With no number use `list` and follow next_page. Compare brief with translated_brief, if available. Preserve the original. Report respond_by, terms, expected_net_cents and available_actions. Use the website for onboarding, missing addresses or an unavailable action.
+- For first contact use `inquiry` with outreach_id from the creator inbox or invitation_token from the path segment after /creator-market/outreach/ on an official HTTPS autowhisper.xyz invitation link. Never put that token in the Authorization header. Verify the TikTok account before responding. Show the exact profile rates and deadline. With separate explicit confirmation repeat the same selector with `interested` or `decline_inquiry`, confirmation_token and confirmed=true. Interest shares the current quote and does not book a job. Re-read inquiry to reconcile an uncertain response. Change rates on the website before previewing again.
+- For each order write use the current show result, order_id, version, confirmation_token (15 minutes) and confirmed=true. If anything changed, get fresh terms and creator approval. `accept` needs the chosen channel_id for posting and explicit use_saved_address=true to share the saved address with this buyer for a sample. For a different address open the order page. `decline` triggers a buyer refund. Use `receive` only after checking the actual sample. This starts the filming deadline.
+- For filming or a revision, check revision_note and due_at. Confirm the exact video, posting terms and caption. `deliver` takes one private temporary HTTPS download_url or one client file in files. Use H.264 MP4 up to 80 MB, 0.5–300 seconds. When post_on_approval applies, send caption without the automatic #ad prefix. Delivery submits for review. Check the revision and post_url before reporting any publication.
+- `income` returns USD net cents in total, frozen, pending and available. Expected order earnings and available funds are different. Keep payouts and bank details on the website.
+
 ## Direct deterministic actions
 
 ### POST /api/cmo/actions/:tool
@@ -393,10 +436,16 @@ Run an explicit action without an LLM chat turn. Supported `:tool` values:
 > here until 2026-09-21, so agents were told about eight tools when there were
 > nine. Read the contract when it matters; trust this list only for orientation.
 
+For `select_content_menu`, keep the current `menu_message_id` and `expected_revision`.
+Use `menu_action=preview_plan` for the editable plan quote. For an edit of the owner's uploaded footage,
+use `menu_action=preview_exact_reference` with `exact_reference_authorized=true` only after explicit permission
+to edit that footage. Reuse the same `request_id` for an identical retry. Neither preview starts production.
+Show the quote and obtain separate approval before using `autowhisper_confirm` with the returned confirmation message.
+
 Form params are the corresponding ids (`feed_item_id` or `post_id`), plus
 `scheduled_at` for rescheduling and optional `reason` for rejection.
 
-For `publish_content` on a ready media batch, use `batch_id` instead of
+For `publish_content` use the chosen compatible targets on an eligible feed card. On a ready media batch, use `batch_id` instead of
 `feed_item_id` and send the exact owner-approved `caption`. Optional
 `publish_mode` is posts/ads/both, `account_ids` selects posting accounts, and
 `ad_account_ids` selects ad accounts in the same workspace. Match the user's

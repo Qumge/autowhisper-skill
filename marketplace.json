@@ -1,8 +1,8 @@
 {
   "name": "autowhisper",
   "displayName": "AutoWhisper",
-  "description": "Create, review and publish product marketing with AutoWhisper. 用 AI CMO 制作、审核与发布产品营销内容。",
-  "version": "0.7.4",
+  "description": "Create and publish marketing content, book creators or handle incoming creator jobs. 制作并发布营销内容、邀请真人达人或处理收到的邀约。",
+  "version": "0.8.0",
   "author": "AutoWhisper",
   "homepage": "https://autowhisper.xyz",
   "repository": "https://github.com/Qumge/autowhisper-skill",
@@ -23,7 +23,7 @@
     {
       "name": "autowhisper",
       "path": "SKILL.md",
-      "description": "Create, review and publish product marketing with AutoWhisper. 用 AI CMO 制作、审核与发布产品营销内容。"
+      "description": "Create and publish marketing content, book creators or handle incoming creator jobs. 制作并发布营销内容、邀请真人达人或处理收到的邀约。"
     }
   ]
 }

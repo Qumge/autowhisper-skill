@@ -4,12 +4,12 @@
     "name": "AutoWhisper",
     "url": "https://autowhisper.xyz"
   },
-  "description": "Create, review and publish product marketing with AutoWhisper. 用 AI CMO 制作、审核与发布产品营销内容。",
+  "description": "Create and publish marketing content, book creators or handle incoming creator jobs. 制作并发布营销内容、邀请真人达人或处理收到的邀约。",
   "plugins": [
     {
       "name": "autowhisper",
       "source": "./",
-      "description": "Create, review and publish product marketing with AutoWhisper. 用 AI CMO 制作、审核与发布产品营销内容。",
+      "description": "Create and publish marketing content, book creators or handle incoming creator jobs. 制作并发布营销内容、邀请真人达人或处理收到的邀约。",
       "category": "marketing",
       "tags": [
         "marketing",

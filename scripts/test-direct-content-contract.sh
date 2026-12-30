@@ -12,6 +12,9 @@ skill=(root/'SKILL.md').read_text()
 reference=(root/'references/api-reference.md').read_text()
 prose, embedded=reference.split('<!-- direct-content-contract -->',1)
 cases=[
+ ('creator reply',skill,reference.replace('`decline_inquiry`','decline_inquiry')),
+ ('creator confirmation',skill,reference.replace('confirmation_token','wrong_token')),
+ ('untyped route',skill.replace('omit `request_mode`','use the custom mode'),reference),
  ('workspace',skill.replace('workspace_id','workspace_omitted'),reference),
  ('request',skill.replace('request_id','request_omitted'),reference),
  ('receipt',skill,reference.replace('"request_state":"accepted"','"request_state":"completed"')),

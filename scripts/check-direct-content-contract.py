@@ -15,6 +15,16 @@ def fields(section, label):
 def check(root, contract):
     skill = (root / "SKILL.md").read_text()
     reference = (root / "references/api-reference.md").read_text()
+    creator_tools = contract["creator_tools"]
+    assert set(creator_tools) == {"autowhisper_creator", "autowhisper_creator_jobs"}
+    for name, actions in creator_tools.items():
+        assert f"`{name}`" in skill
+        line = re.search(rf"^### .*? · `{name}`\n\nActions — (.+)$", reference, re.M)
+        assert line and set(re.findall(r"`([a-z_]+)`", line.group(1))) == set(actions), f"{name} actions drifted"
+    for text in (skill, reference):
+        assert "omit `request_mode`" in text, "untyped briefs must use the editable plan"
+    for field in ("confirmation_token", "use_saved_address", "preview_plan", "preview_exact_reference", "exact_reference_authorized"):
+        assert field in reference, f"missing confirmation guidance for {field}"
     capabilities = contract["content_capabilities"]
     match = re.search(r"<!-- direct-content-contract -->\s*```json\s*(.*?)\s*```", reference, re.S)
     assert match, "missing direct capability reference contract"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 — 2026-12-30
+- Separate real creator bookings from incoming jobs. Check translated briefs, current terms, account ownership, private deliveries and net earnings.
+- Follow the editable CMO plan for open-ended briefs. Clarify review, preview authorization, ad targets and quality recovery.
+- Check both creator action lists against the hosted contract.
+
 ## 0.7.4
 - Read creation policy and available templates from product context. Consult the live schema for field changes.
 

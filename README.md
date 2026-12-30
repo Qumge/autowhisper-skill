@@ -19,6 +19,10 @@ AutoWhisper helps you turn product facts and materials into UGC videos, images a
 
 For supported explicit requests the agent uses direct native content tools; for facts it uses read endpoints; for marketing judgment it can consult the CMO. It does not need a CMO chat turn for every action.
 
+> “Check the creator invitation I received. Summarize my take-home pay, rights and deadline. Wait for me before responding.”
+
+Use your own authorized creator account. Your agent can review invitations, share confirmed rates, accept or decline, confirm sample receipt and submit a private video. Buyers can separately find creators and review the current delivery.
+
 ## Quick start
 
 ### Claude Code: Skill + MCP together
